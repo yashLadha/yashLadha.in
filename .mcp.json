@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "chrome-devtools-mcp": {
+      "type": "stdio",
+      "command": "chrome-devtools-mcp",
+      "args": [
+        "--wsEndpoint",
+        "ws://127.0.0.1:9222/devtools/browser",
+        "--no-usage-statistics"
+      ]
+    }
+  }
+}
