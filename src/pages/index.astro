@@ -5,10 +5,10 @@ import Seo from "../components/Seo.astro";
 import CopyButton from "../components/CopyButton.astro";
 import PostRow from "../components/PostRow.astro";
 import ProjectRow from "../components/ProjectRow.astro";
+import ImpactStats from "../components/ImpactStats.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import SocialList from "../components/SocialList.astro";
 import { CareerTrace } from "../components/CareerTrace";
-import { FailureDrill } from "../components/FailureDrill";
 import { buttonVariants } from "../components/ui/button";
 import { Kbd } from "../components/ui/kbd";
 import { career, yearsOfExperience } from "../data/career";
@@ -23,12 +23,11 @@ const posts = (await loadPosts()).slice(0, LATEST_POST_COUNT);
 const buildDate = new Date();
 const now = { year: buildDate.getUTCFullYear(), month: buildDate.getUTCMonth() + 1 };
 
-const interests = [
-  "system architecture",
-  "runtime internals",
-  "framework internals",
-  "distributed systems",
-  "advanced algorithms",
+const expertise = [
+  "System architecture",
+  "Distributed systems",
+  "Runtime and framework internals",
+  "Algorithms",
 ];
 ---
 
@@ -42,7 +41,7 @@ const interests = [
     }}
   />
 
-  <section class="grid items-center gap-12 pt-6 pb-20 md:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:pb-28">
+  <section class="grid items-center gap-12 pt-6 pb-20 md:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-28">
     <div class="animate-enter">
       <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-crumb text-muted-foreground">
         <span class="text-foreground">Yash Ladha</span>
@@ -55,8 +54,8 @@ const interests = [
         I make large systems faster, cheaper, <span class="text-muted-foreground">and harder to break.</span>
       </h1>
       <p class="mt-6 max-w-xl text-lead leading-relaxed text-foreground/80">
-        <span data-experience>{yearsOfExperience(buildDate)}</span>+ years of system architecture, runtime internals, and distributed systems. Right now I work on UPI payments at
-        Amazon: making them cheaper to run, easier to see into, and harder to knock over.
+        <span data-experience>{yearsOfExperience(buildDate)}</span>+ years of system architecture, runtime internals, and distributed systems. Currently on the UPI
+        platform at Amazon Pay.
       </p>
       <div class="mt-9 flex flex-wrap items-center gap-3">
         <a href="/blog" class={cn(buttonVariants(), "group")}>
@@ -78,18 +77,7 @@ const interests = [
     </div>
 
     <div class="animate-enter min-w-0" style="--i: 2">
-      <div class="mb-3 flex items-end justify-between gap-4 px-1">
-        <p class="text-sm text-muted-foreground">
-          <span class="font-medium text-foreground">What happens when a dependency goes down?</span> Break it, then add
-          guards until requests stop hanging.
-        </p>
-        <span class="hidden shrink-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground sm:flex">
-          <Kbd>b</Kbd> break <Kbd>1</Kbd>
-          <Kbd>2</Kbd>
-          <Kbd>3</Kbd> guards
-        </span>
-      </div>
-      <FailureDrill client:visible />
+      <ImpactStats />
     </div>
   </section>
 
@@ -103,12 +91,12 @@ const interests = [
     <CareerTrace client:visible spans={career} now={now} />
   </section>
 
-  <section class="grid gap-6 pb-24 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
-    <div>
-      <SectionHeader
-        title="Open source"
-        description="Projects I have contributed to, together past 10,000 stars on GitHub."
-      />
+  <section class="pb-24">
+    <SectionHeader
+      title="Open source"
+      description="Projects I have contributed to, together past 10,000 stars on GitHub."
+    />
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <ul class="rail-list">
         {upstream.map((project) => (
           <li>
@@ -116,24 +104,18 @@ const interests = [
           </li>
         ))}
       </ul>
-    </div>
 
-    <aside class="rounded-xl border bg-card p-5 font-mono text-sm">
-      <p class="text-xs text-muted-foreground">
-        <span class="text-brand">$</span> cat ~/interests
-      </p>
-      <ol class="mt-3 space-y-1.5">
-        {interests.map((interest, index) => (
-          <li class="flex gap-4">
-            <span class="w-4 text-right text-muted-foreground tabular-nums">{index + 1}</span>
-            <span>{interest}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="mt-5 border-t pt-4 font-sans leading-relaxed text-muted-foreground">
-        I also mentored for Google Code-in in 2017 and 2018, helping first-time contributors land their first patches.
-      </p>
-    </aside>
+      <aside class="flex flex-col rounded-xl border bg-card p-6">
+        <h3 class="text-sm font-medium text-muted-foreground">Expertise</h3>
+        <ul class="mt-4 mb-6 space-y-2.5">
+          {expertise.map((area) => <li>{area}</li>)}
+        </ul>
+        <div class="mt-auto border-t pt-5">
+          <h3 class="text-sm font-medium text-muted-foreground">Mentoring</h3>
+          <p class="mt-2">Google Code-in mentor, 2017 and 2018</p>
+        </div>
+      </aside>
+    </div>
   </section>
 
   <section class="pb-24">

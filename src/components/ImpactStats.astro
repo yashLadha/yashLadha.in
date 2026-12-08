@@ -1,0 +1,21 @@
+---
+const stats = [
+  { value: "80%", label: "lower infrastructure cost", where: "Amazon Pay" },
+  { value: "70%", label: "fewer pending-transaction inquiries", where: "Amazon Pay" },
+  { value: "60%", label: "fewer high-severity tickets", where: "Amazon Pay" },
+  { value: "50M+", label: "requests a day on my Node.js proxy", where: "BrowserStack" },
+];
+---
+
+<figure>
+  <figcaption class="mb-3 px-1 text-sm font-medium text-muted-foreground">Impact I delivered</figcaption>
+  <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border">
+    {stats.map((stat) => (
+      <li class="flex flex-col bg-card p-6 sm:p-8">
+        <p class="text-4xl font-semibold tracking-display tabular-nums sm:text-5xl">{stat.value}</p>
+        <p class="mt-2 text-sm leading-snug text-muted-foreground">{stat.label}</p>
+        <p class="mt-auto pt-4 text-xs text-muted-foreground/70">{stat.where}</p>
+      </li>
+    ))}
+  </ul>
+</figure>
