@@ -27,7 +27,10 @@ const totalMinutes = posts.reduce((sum, post) => sum + post.minutes, 0);
       lead="Measured comparisons, tooling setups, and notes on how the systems underneath actually behave."
     >
       <p class="mt-4 font-mono text-xs text-muted-foreground">
-        {posts.length} posts, {totalMinutes} min total
+        {posts.length} posts, {totalMinutes} min total,{" "}
+        <a href="/rss.xml" class="text-foreground transition-colors hover:text-brand">
+          RSS feed
+        </a>
       </p>
     </PageHero>
 

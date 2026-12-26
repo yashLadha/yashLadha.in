@@ -17,6 +17,7 @@ const posts = await loadPosts();
 <html lang="en">
   <head>
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Yash Ladha" href="/rss.xml" />
     <!-- Both faces are used above the fold, and the stylesheet alone would only reveal them after it downloads. -->
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sourceCodeProLatin} as="font" type="font/woff2" crossorigin />
@@ -47,7 +48,13 @@ const posts = await loadPosts();
     </main>
     <footer class="page-width">
       <div class="flex flex-wrap items-center justify-between gap-3 border-t py-6 font-mono text-xs text-muted-foreground">
-        <span>© {new Date().getFullYear()} Yash Ladha</span>
+        <span>
+          © {new Date().getFullYear()} Yash Ladha
+          <span aria-hidden="true"> / </span>
+          <a href="/rss.xml" class="transition-colors hover:text-foreground">
+            RSS
+          </a>
+        </span>
         <span class="hidden items-center gap-1.5 md:flex">
           <Kbd>
             <span data-mod-key>⌘</span>K
