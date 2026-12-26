@@ -3,6 +3,7 @@ layout: "../../layouts/BlogPost.astro"
 title: "Lambda Performance Comparison Golang vs Java"
 description: "Compare performance of AWS Lambda written in Golang vs Java."
 pubDate: "Jan 12 2025"
+updatedDate: "Dec 26 2026"
 heroImage: "/blog-assets/lambda-benchmark/hero.svg"
 ---
 
@@ -448,33 +449,37 @@ public class App {
 
 <div class="table-scroll-container">
 
+These costs are calculated, not taken from an AWS bill. They use the average billed durations above and the `ap-south-1` list price for ARM: $0.0000133334 per GB-second and $0.20 per million requests, checked in December 2026 and without the free tier.
+
 | Configuration                       | Invocations | Avg Billed Duration (ms) | Memory (MB) | Cost for Requests (USD) | Cost for Duration (USD) | Total Cost (USD) |
 | :---------------------------------- | ----------: | -----------------------: | ----------: | ----------------------: | ----------------------: | ---------------: |
-| Golang (128 MB, 3 second timeout)   |        1621 |                    64.87 |         128 |               0.0003242 |                0.000137 |        0.0004612 |
-| Golang (256 MB, 3 second timeout)   |        1614 |                    58.15 |         256 |               0.0003228 |                0.000147 |        0.0004698 |
-| Golang (512 MB, 3 second timeout)   |        1601 |                    61.26 |         512 |               0.0003202 |                0.000214 |        0.0005342 |
-| Golang (1024 MB, 3 second timeout)  |        1633 |                    59.44 |        1024 |               0.0003266 |                0.000341 |        0.0006676 |
-| Golang (2048 MB, 3 second timeout)  |        1494 |                    57.71 |        2048 |               0.0002988 |                 0.00052 |        0.0008188 |
-| Golang (128 MB, 60 second timeout)  |        1553 |                    71.96 |         128 |               0.0003106 |                0.000147 |        0.0004576 |
-| Golang (256 MB, 60 second timeout)  |        1646 |                    55.79 |         256 |               0.0003292 |                0.000147 |        0.0004762 |
-| Golang (512 MB, 60 second timeout)  |        1644 |                    54.63 |         512 |               0.0003288 |                0.000213 |        0.0005418 |
-| Golang (1024 MB, 60 second timeout) |        1637 |                    57.15 |        1024 |               0.0003274 |                0.000339 |        0.0006664 |
-| Golang (2048 MB, 60 second timeout) |        1633 |                    57.41 |        2048 |               0.0003266 |                0.000518 |        0.0008446 |
-| Java (128 MB, 60 second timeout)    |        1278 |                   363.79 |         128 |               0.0002556 |                0.001936 |        0.0021916 |
-| Java (256 MB, 60 second timeout)    |        1493 |                   134.79 |         256 |               0.0002986 |                0.000687 |        0.0009865 |
-| Java (512 MB, 60 second timeout)    |        1576 |                    87.41 |         512 |               0.0003152 |                0.000766 |        0.0010812 |
-| Java (1024 MB, 60 second timeout)   |        1610 |                    69.75 |        1024 |                0.000322 |                0.001142 |        0.0014642 |
-| Java (2048 MB, 60 second timeout)   |        1496 |                    71.61 |        2048 |               0.0002992 |                0.001532 |        0.0018312 |
+| Golang (128 MB, 3 second timeout)   |        1621 |                    64.87 |         128 |               0.0003242 |               0.0001753 |        0.0004995 |
+| Golang (256 MB, 3 second timeout)   |        1614 |                    58.15 |         256 |               0.0003228 |               0.0003128 |        0.0006356 |
+| Golang (512 MB, 3 second timeout)   |        1601 |                    61.26 |         512 |               0.0003202 |               0.0006539 |        0.0009741 |
+| Golang (1024 MB, 3 second timeout)  |        1633 |                    59.44 |        1024 |               0.0003266 |               0.0012942 |        0.0016208 |
+| Golang (2048 MB, 3 second timeout)  |        1494 |                    57.71 |        2048 |               0.0002988 |               0.0022992 |        0.0025980 |
+| Golang (128 MB, 60 second timeout)  |        1553 |                    71.96 |         128 |               0.0003106 |               0.0001863 |        0.0004969 |
+| Golang (256 MB, 60 second timeout)  |        1646 |                    55.79 |         256 |               0.0003292 |               0.0003061 |        0.0006353 |
+| Golang (512 MB, 60 second timeout)  |        1644 |                    54.63 |         512 |               0.0003288 |               0.0005987 |        0.0009275 |
+| Golang (1024 MB, 60 second timeout) |        1637 |                    57.15 |        1024 |               0.0003274 |               0.0012474 |        0.0015748 |
+| Golang (2048 MB, 60 second timeout) |        1633 |                    57.41 |        2048 |               0.0003266 |               0.0025000 |        0.0028266 |
+| Java (128 MB, 60 second timeout)    |        1278 |                   363.79 |         128 |               0.0002556 |               0.0007749 |        0.0010305 |
+| Java (256 MB, 60 second timeout)    |        1493 |                   134.79 |         256 |               0.0002986 |               0.0006708 |        0.0009694 |
+| Java (512 MB, 60 second timeout)    |        1576 |                    87.41 |         512 |               0.0003152 |               0.0009184 |        0.0012336 |
+| Java (1024 MB, 60 second timeout)   |        1610 |                    69.75 |        1024 |               0.0003220 |               0.0014973 |        0.0018193 |
+| Java (2048 MB, 60 second timeout)   |        1496 |                    71.61 |        2048 |               0.0002992 |               0.0028568 |        0.0031560 |
 
 </div>
 
 #### Insights around Cost
 
-1. **Golang incurs much lower cost as compared to Java**, while maintaining greater throughput as compared to Java.
-1. **Java cost decreases with increasing memory**, which is expected as more resources are available to JVM for optimal usage and performance.
+1. **Golang costs less than Java at every memory size**, but the gap depends on memory. Per invocation, Java costs about 2.5 times as much at 128 MB and about 1.2 times as much at 1024 MB and 2048 MB.
+1. **Java is cheapest at 256 MB**. At 128 MB the long billed durations cost more than the memory saves, and from 512 MB the extra memory costs more than the shorter durations save.
+1. **More memory only raises the cost of Golang**, as its billed duration stays almost the same.
+1. **Cold starts now cost more for Java**. Since August 2025, AWS also [bills the `INIT` phase](https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase/) of ZIP functions on managed runtimes. These numbers are from before that change. With the cold start rate in this test, billing `INIT` for Java takes the 2048 MB ratio from about 1.2 to about 1.35.
 
 ## Conclusion
 
-Benchmarking shows that **Golang** offers a **better performance-to-cost** ratio than Java for AWS Lambda functions, with faster execution, lower memory usage, and more consistent performance.
+Benchmarking shows that **Golang** offers a **better performance-to-cost** ratio than Java for AWS Lambda functions, with faster execution, lower memory usage, and more consistent performance. From 1024 MB the cost difference is smaller, and cold starts are the main reason to prefer Golang.
 
 However, the JVM ecosystem has introduced improvements like GraalVM’s AOT Compilation and SnapStart, which address Java's cold start issues. I plan to explore these advancements further to evaluate their impact on Java's performance and competitiveness with Golang in serverless environments.
