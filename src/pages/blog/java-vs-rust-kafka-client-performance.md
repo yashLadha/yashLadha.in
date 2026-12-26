@@ -107,7 +107,7 @@ The 100 B consumer gap was stranger. The Rust consumer used only 0.45 cores at 3
 Fetch backoff for 1000ms: Local: Queue full
 ```
 
-When a partition's local queue reaches `queued.min.messages` (100,000 by default), librdkafka stops fetching it for `fetch.queue.backoff.ms`, which defaults to **1000 ms**. At 100 B, 100,000 messages is about 10 MB, which the application drains in a few milliseconds. Then the fetcher sleeps for the rest of the second. Java has no timed backoff: it fetches again as soon as the buffered records are consumed.
+When the local queue reaches `queued.min.messages` (100,000 by default, counted across all partitions of the consumer), librdkafka stops fetching for `fetch.queue.backoff.ms`, which defaults to **1000 ms**. At 100 B, 100,000 messages is about 10 MB, which the application drains in under 100 ms. Then the fetcher sleeps for the rest of the second. Java has no timed backoff: it fetches again as soon as the buffered records are consumed. If you only need the fix, see [how to stop a librdkafka consumer from fetching once a second](/blog/librdkafka-fetch-queue-backoff).
 
 ### Fixing it, one step at a time
 
