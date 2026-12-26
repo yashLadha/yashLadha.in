@@ -43,7 +43,7 @@ The amount of memory which will be used by the function during the invocation.
 
 We will use the following infrastructure for benchmarking the performance of Lambda. I have kept the code as close as possible to typical day-to-day examples.
 
-<img class="bg-clip-border rounded-lg" width="720" height="360" src="/blog-assets/lambda-benchmark/lambda-benchmark.png" alt="Lambda Benchmark Test Bench" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="409" src="/blog-assets/lambda-benchmark/lambda-benchmark.png" alt="Lambda Benchmark Test Bench" />
 
 <details>
 <summary>Benchmarking Note #1</summary>

@@ -24,7 +24,7 @@ The two clients:
 
 It is easy to build a client benchmark that quietly favours one side. Here is what "same conditions" meant for me.
 
-<img class="bg-clip-border rounded-lg" width="720" height="400" src="/blog-assets/kafka-client-benchmark/01-testbench.svg" alt="Test bench: broker, runner and client containers pinned to separate cores on one EC2 host" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="401" src="/blog-assets/kafka-client-benchmark/01-testbench.svg" alt="Test bench: broker, runner and client containers pinned to separate cores on one EC2 host" />
 
 **One host, pinned cores.** Everything runs in Docker on one EC2 c6i.8xlarge (16 physical cores, 32 vCPUs). The Kafka 4.3.1 broker gets cores 0 to 6, the client gets cores 8 to 15, and core 7 is left for the orchestrator. Hyperthread siblings stay with their core, so broker and client never share a physical core.
 
@@ -44,7 +44,7 @@ It is easy to build a client benchmark that quietly favours one side. Here is wh
 
 The first full run was 372 client runs over 64 scenarios, 5 hours and 14 minutes. Here is Rust's throughput as a fraction of Java's:
 
-<img class="bg-clip-border rounded-lg" width="720" height="600" src="/blog-assets/kafka-client-benchmark/02-first-run-ratios.svg" alt="Rust to Java throughput ratio for every single-instance scenario in the first run" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="594" src="/blog-assets/kafka-client-benchmark/02-first-run-ratios.svg" alt="Rust to Java throughput ratio for every single-instance scenario in the first run" />
 
 The Rust producer sat at 0.4x to 0.6x of Java almost everywhere. The consumer was closer, and Rust even won at 10 KB messages (2.1x). But at 100 B messages Rust reached **0.06x**: 343k msg/s against Java's 5.8M.
 
@@ -60,11 +60,11 @@ The Rust producer stayed at about 240k msg/s (1 KB messages, about 250 MB/s) no 
 
 My first guess was the in-flight window. I had set `max.in.flight.requests.per.connection=5` in both clients, but that is Java's default; librdkafka's is 1,000,000. So I added a `native` profile to the Rust harness that leaves every knob I am not sweeping at librdkafka's default. Then I tried Nagle's algorithm (Java always sets `TCP_NODELAY`, librdkafka does not) and librdkafka's backpressure threshold:
 
-<img class="bg-clip-border rounded-lg" width="720" height="360" src="/blog-assets/kafka-client-benchmark/03-producer-knobs.svg" alt="Rust producer throughput with different in-flight, Nagle and backpressure settings, all around 240k msg/s" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="398" src="/blog-assets/kafka-client-benchmark/03-producer-knobs.svg" alt="Rust producer throughput with different in-flight, Nagle and backpressure settings, all around 240k msg/s" />
 
 Nothing moved. The client was not busy either: per-thread CPU from `/proc` showed no thread near a full core.
 
-<img class="bg-clip-border rounded-lg" width="720" height="300" src="/blog-assets/kafka-client-benchmark/04-producer-threads.svg" alt="Per-thread CPU of the Rust producer: no thread saturated" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="319" src="/blog-assets/kafka-client-benchmark/04-producer-threads.svg" alt="Per-thread CPU of the Rust producer: no thread saturated" />
 
 A client that is not CPU-bound and not limited by its window is waiting on the other side.
 
@@ -87,7 +87,7 @@ Java packs the batches of all partitions for a broker into one request. With 6 p
 
 If the cost is per request, send more bytes per request. That knob is `batch.size`:
 
-<img class="bg-clip-border rounded-lg" width="720" height="380" src="/blog-assets/kafka-client-benchmark/05-batch-size-sweep.svg" alt="Producer throughput against batch.size for both clients; Java peaks at 128 KB, Rust at 1 MB, both at about 1M msg/s" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="423" src="/blog-assets/kafka-client-benchmark/05-batch-size-sweep.svg" alt="Producer throughput against batch.size for both clients; Java peaks at 128 KB, Rust at 1 MB, both at about 1M msg/s" />
 
 Rust climbs steadily, passes Java at 512 KB and peaks at 1 MB. Java peaks at 128 KB and then declines (Gap 3 explains why). The peaks are about the same height, around 1 GB/s, roughly what one connection to this broker can carry.
 
@@ -111,13 +111,13 @@ When a partition's local queue reaches `queued.min.messages` (100,000 by default
 
 ### Fixing it, one step at a time
 
-<img class="bg-clip-border rounded-lg" width="720" height="380" src="/blog-assets/kafka-client-benchmark/07-consumer-100b-steps.svg" alt="Rust consumer at 100 B: 389k with defaults, 1.48M with a 10 ms backoff, 2.02M with the batch API, against Java's 5.61M" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="407" src="/blog-assets/kafka-client-benchmark/07-consumer-100b-steps.svg" alt="Rust consumer at 100 B: 389k with defaults, 1.48M with a 10 ms backoff, 2.02M with the batch API, against Java's 5.61M" />
 
 1. **`fetch.queue.backoff.ms=10`** removes the naps: 389k to 1.48M msg/s, 3.8x. Setting it to 0 is worse than 10 ms; my guess is the fetcher then keeps re-checking a full queue.
 2. Now the polling thread was saturated. rust-rdkafka's `poll()` returns one message per call, while Java's returns up to 500. rust-rdkafka 0.39 does not wrap librdkafka's batch API, so I called `rd_kafka_consume_batch_queue` through the C bindings, 500 messages per call: **2.02M msg/s**, 5.2x where I started.
 3. The next limit is inside librdkafka: its broker thread builds an internal entry for every fetched message and saturates a core.
 
-<img class="bg-clip-border rounded-lg" width="720" height="260" src="/blog-assets/kafka-client-benchmark/06-consumer-threads.svg" alt="Per-thread CPU of the tuned Rust consumer: the librdkafka broker thread saturates" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="246" src="/blog-assets/kafka-client-benchmark/06-consumer-threads.svg" alt="Per-thread CPU of the tuned Rust consumer: the librdkafka broker thread saturates" />
 
 That per-message cost is how librdkafka is built, not a knob. For tiny messages one Java consumer is still more than twice as fast as one librdkafka consumer. For large messages it flips: at 10 KB librdkafka fetches on a separate thread and reaches 3.4 GB/s, while Java stays at about 1.4 GB/s even with CRC checks off and 8 MB fetches. That points at per-byte work on Java's single polling thread.
 
@@ -131,7 +131,7 @@ With both causes understood, I changed the matrix and ran everything again: 70 s
 
 ### Producer: the answer depends on the question
 
-<img class="bg-clip-border rounded-lg" width="720" height="410" src="/blog-assets/kafka-client-benchmark/13-producer-settings.svg" alt="Producer throughput with the same 16 KB batches, at each client's defaults, and at each client's best batch.size" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="407" src="/blog-assets/kafka-client-benchmark/13-producer-settings.svg" alt="Producer throughput with the same 16 KB batches, at each client's defaults, and at each client's best batch.size" />
 
 Same producers, three answers:
 
@@ -143,7 +143,7 @@ The sweep reproduced with 3 reps: Java rises to 1.04M at 128 KB and falls to 634
 
 ### Consumer: the fixes hold
 
-<img class="bg-clip-border rounded-lg" width="720" height="287" src="/blog-assets/kafka-client-benchmark/08-consumer-by-size.svg" alt="Consumer throughput at 100 B, 1 KB and 10 KB for Java, Rust and the tuned Rust consumer" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="286" src="/blog-assets/kafka-client-benchmark/08-consumer-by-size.svg" alt="Consumer throughput at 100 B, 1 KB and 10 KB for Java, Rust and the tuned Rust consumer" />
 
 | Scenario | Java | Rust | rust-tuned | rust-tuned / Java |
 |---|---|---|---|---|
@@ -158,7 +158,7 @@ The tuned consumer is 5.7x plain Rust at 100 B and never slower elsewhere. At 10
 
 First run against rerun:
 
-<img class="bg-clip-border rounded-lg" width="720" height="360" src="/blog-assets/kafka-client-benchmark/09-before-after.svg" alt="Rust to Java throughput ratio in the first run and after the fixes, for producer and consumer scenarios" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="361" src="/blog-assets/kafka-client-benchmark/09-before-after.svg" alt="Rust to Java throughput ratio in the first run and after the fixes, for producer and consumer scenarios" />
 
 The 16x consumer gap at 100 B is now 2.7x, the producer gap is gone with a sensible `batch.size`, and the 1 KB consumer cases moved further toward Rust.
 
@@ -166,7 +166,7 @@ The 16x consumer gap at 100 B is now 2.7x, the producer gap is gone with a sensi
 
 One instance measures per-connection efficiency. To find each client's ceiling on this host, the scaling scenarios run K independent instances in one process, each with its own connection, from K=1 to K=16:
 
-<img class="bg-clip-border rounded-lg" width="720" height="416" src="/blog-assets/kafka-client-benchmark/10-scaling.svg" alt="Throughput against the number of client instances for six producer and consumer profiles" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="415" src="/blog-assets/kafka-client-benchmark/10-scaling.svg" alt="Throughput against the number of client instances for six producer and consumer profiles" />
 
 | Profile | Java peak | Rust peak | rust-tuned peak |
 |---|---|---|---|
@@ -183,7 +183,7 @@ The fastest consumer runs measure only about a second, because the 16 GiB tmpfs 
 
 ### What it costs
 
-<img class="bg-clip-border rounded-lg" width="720" height="272" src="/blog-assets/kafka-client-benchmark/12-resources.svg" alt="Peak RSS and CPU seconds per million messages for Java, Rust and the tuned Rust consumer" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="272" src="/blog-assets/kafka-client-benchmark/12-resources.svg" alt="Peak RSS and CPU seconds per million messages for Java, Rust and the tuned Rust consumer" />
 
 - **Memory:** Java's RSS is about 2.4 GB everywhere, but that is the 2 GiB heap I pre-touch, not live data. One Rust instance uses 9 MB to 1.2 GB, depending on how much it buffers.
 - **CPU:** Rust uses a median 1.22x Java's CPU per million messages, from 0.45x (10 KB consumer) to 4.15x (100 B consumer). At each client's best producer settings they are within 3%.
@@ -223,7 +223,7 @@ At 1 MB, copying 3.2 MB per write should take about 290 us; I measured 296 us. T
 
 **The fix: let the OS size the socket buffer.**
 
-<img class="bg-clip-border rounded-lg" width="720" height="386" src="/blog-assets/kafka-client-benchmark/15-java-batch-sweep.svg" alt="Java producer throughput against batch.size with the default 128 KB socket send buffer and with OS autotuning, against the Rust producer at librdkafka defaults" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="387" src="/blog-assets/kafka-client-benchmark/15-java-batch-sweep.svg" alt="Java producer throughput against batch.size with the default 128 KB socket send buffer and with OS autotuning, against the Rust producer at librdkafka defaults" />
 
 With `send.buffer.bytes=-1` the kernel autotunes the buffer (up to 4 MB here), each write takes about 692 KB, and the curve flattens: 1 MB goes from 630k to 875k msg/s (888k, 875k, 862k) and the 128 KB peak rises to **1.12M**. Keeping requests small also works: `max.request.size=1100000`, one batch per request like librdkafka, gives 922k, and both fixes together 984k.
 
@@ -248,7 +248,7 @@ The receive buffer is fixed at `receive.buffer.bytes` (64 KB by default), so a 6
 
 **The fix: again, let the OS size the socket buffer.**
 
-<img class="bg-clip-border rounded-lg" width="720" height="273" src="/blog-assets/kafka-client-benchmark/16-java-consumer.svg" alt="Java consumer with defaults and with receive.buffer.bytes=-1, against Rust, at 1 KB, 10 KB and on a single partition" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="272" src="/blog-assets/kafka-client-benchmark/16-java-consumer.svg" alt="Java consumer with defaults and with receive.buffer.bytes=-1, against Rust, at 1 KB, 10 KB and on a single partition" />
 
 `receive.buffer.bytes=-1` halves the reads and adds 16 to 17%: 1 KB goes to 1.43M msg/s (1,413k, 1,427k, 1,432k), level with Rust, and 10 KB to 1,595 MB/s. On a single partition, where every 1 MB fetch is a round trip, adding an 8 MB `max.partition.fetch.bytes` takes it to 1.42M. What is left is architectural: one `KafkaConsumer` does its per-byte work on one core, about 1.4 to 1.6 GB/s. At 10 KB Rust is still 2.1x ahead, and the Java answer is more consumers, not more tuning.
 
@@ -258,7 +258,7 @@ The rerun already pointed at GC: 37% of the window at K=16. The question was why
 
 **GC collapse.** I reproduced it with GC logging and a class histogram:
 
-<img class="bg-clip-border rounded-lg" width="720" height="272" src="/blog-assets/kafka-client-benchmark/17-java-k16.svg" alt="Java producer throughput at K=8 and K=16 with defaults, an 8 GB heap, and buffer.memory capped at 64 MB and 32 MB, against Rust at K=16" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="271" src="/blog-assets/kafka-client-benchmark/17-java-k16.svg" alt="Java producer throughput at K=8 and K=16 with defaults, an 8 GB heap, and buffer.memory capped at 64 MB and 32 MB, against Rust at K=16" />
 
 At K=16 the heap stays almost full after every young collection (1913 MB to 1846 MB of 2048 MB), evacuations fail, and a 105 to 117 ms full GC runs about once a second. GC threads use 4.79 cores, more than the 16 application threads (4.50) or the 16 network threads (3.92). At K=8 a young collection takes the heap from 1440 MB to 214 MB in 1.3 ms.
 
@@ -283,7 +283,7 @@ At the same 16 KB `batch.size`, Java produced 33.9k msg/s of gzip-compressed 1 K
 
 **The same setting means different things.** Java closes a compressed batch when its *estimated compressed* size reaches `batch.size`; librdkafka limits the *uncompressed* bytes. So a Java batch holds about 43 KB of input and a librdkafka batch 16 KB. zlib is slower per byte on longer input, and compresses it better:
 
-<img class="bg-clip-border rounded-lg" width="720" height="382" src="/blog-assets/kafka-client-benchmark/18-gzip.svg" alt="gzip producer throughput against compression ratio for Java and Rust at different batch sizes and compression levels" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="381" src="/blog-assets/kafka-client-benchmark/18-gzip.svg" alt="gzip producer throughput against compression ratio for Java and Rust at different batch sizes and compression levels" />
 
 Matching the input per batch flips the result both ways: Rust with 88 KB batches drops to 27.5k msg/s at a ratio of 5.71, and Java with 3,000 B batches (about 8 KB of input) rises to 48.2k at 4.15. Neither zlib is faster. At level 1, Java reaches 145k and Rust 109k. The rerun's gzip result is a trade of speed for ratio: Java wrote 13% fewer bytes to the broker.
 
@@ -295,7 +295,7 @@ Two of the four Java gaps were defaults, like the Rust ones: a fixed 128 KB send
 
 Throughput runs push as fast as the client accepts, so their send-to-ack latency is mostly time queued in the client buffer. Latency needs its own scenarios: a producer sends 1 KB messages at a fixed rate (1k, 10k or 50k msg/s) with `linger.ms` 0 or 5, and a consumer of the same client measures end-to-end latency from a timestamp in the payload.
 
-<img class="bg-clip-border rounded-lg" width="720" height="285" src="/blog-assets/kafka-client-benchmark/11-e2e-latency.svg" alt="End-to-end p99 latency against target rate for Java, Rust and the tuned Rust consumer, at linger.ms 0 and 5" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="283" src="/blog-assets/kafka-client-benchmark/11-e2e-latency.svg" alt="End-to-end p99 latency against target rate for Java, Rust and the tuned Rust consumer, at linger.ms 0 and 5" />
 
 Most of this chart is unremarkable. At `linger.ms=5` Java and Rust are within 10% at every rate. At `linger.ms=0` and low rates Rust is lower (0.21 ms p99 against 0.41 ms at 1k/s). Two lines stand out, and both came from changes I made for the rerun.
 
@@ -303,7 +303,7 @@ Most of this chart is unremarkable. At `linger.ms=5` Java and Rust are within 10
 
 At `linger.ms=0` and 50k msg/s, Rust's end-to-end p99 is **26.3 ms**, against Java's 0.94 ms. In the first run it was 1.94 ms. The one producer knob in the `native` profile that plausibly affects latency is `max.in.flight`: 5 in the first run, 1,000,000 in the rerun. I tested it alone:
 
-<img class="bg-clip-border rounded-lg" width="720" height="424" src="/blog-assets/kafka-client-benchmark/14-inflight-latency.svg" alt="Rust producer send-to-ack p50 and p99 at 50k msg/s and linger.ms 0: 14.1 and 26.4 ms with librdkafka defaults, 0.5 and 1.3 ms with max.in.flight 5" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="421" src="/blog-assets/kafka-client-benchmark/14-inflight-latency.svg" alt="Rust producer send-to-ack p50 and p99 at 50k msg/s and linger.ms 0: 14.1 and 26.4 ms with librdkafka defaults, 0.5 and 1.3 ms with max.in.flight 5" />
 
 `max.in.flight=5` alone takes the producer's send-to-ack p50/p99 from 14.1/26.4 ms to 0.5/1.3 ms, the same as the first run's settings. All three runs held 50k msg/s, so throughput is not the price.
 
@@ -323,7 +323,7 @@ That is a harness bug, not a librdkafka property. The fix is small: take whateve
 
 With the wrapper fixed, I reran every latency scenario, 3 reps each, and added a fourth client: **rust-lowlat**, the plain Rust client with `max.in.flight=5`. These numbers replace the rust-tuned latencies in the chart above.
 
-<img class="bg-clip-border rounded-lg" width="720" height="307" src="/blog-assets/kafka-client-benchmark/19-e2e-rerun.svg" alt="End-to-end p99 latency against target rate for Java, Rust, the tuned Rust consumer and Rust with max.in.flight 5, after the fixes" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="307" src="/blog-assets/kafka-client-benchmark/19-e2e-rerun.svg" alt="End-to-end p99 latency against target rate for Java, Rust, the tuned Rust consumer and Rust with max.in.flight 5, after the fixes" />
 
 - **The tuned consumer now behaves.** At `linger.ms=0` its p99 is 0.21 ms at 1k/s and 0.23 ms at 10k/s, down from 99 and 50 ms, and the same as plain Rust.
 - **The in-flight window is the only big gap left.** At `linger.ms=0` and 50k/s, Rust at librdkafka defaults is at 17.6 / 32.9 ms p50 / p99. With `max.in.flight=5` it drops to 0.66 / 1.93 ms. Java is at 0.64 / 0.93 ms. Rust's p99 is still twice Java's there, and that difference is on the producer side; I did not chase it.

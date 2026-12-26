@@ -16,7 +16,7 @@ I've noticed many inconsistencies when developing on an environment that isn't c
 >
 > Technically, we can execute any shell program inside Docker container, even `neovim`
 
-<img class="bg-clip-border rounded-lg" width="720" height="360" src="/blog-assets/neovim-blog-pde/container-explanation.svg" alt="Neovim and the clangd language server both run inside the Docker container on the host computer" />
+<img loading="lazy" decoding="async" class="bg-clip-border rounded-lg" width="720" height="360" src="/blog-assets/neovim-blog-pde/container-explanation.svg" alt="Neovim and the clangd language server both run inside the Docker container on the host computer" />
 
 ### Step 1: Select Appropriate Docker Image for Usage
 
