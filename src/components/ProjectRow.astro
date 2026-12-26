@@ -18,7 +18,7 @@ const [owner, name] = project.slug.split("/");
   >
     <span class="flex min-w-0 font-mono text-sm">
       <span class="text-muted-foreground">{owner}/</span>
-      <span class="truncate font-medium text-foreground">{name}</span>
+      <span class="min-w-0 wrap-anywhere font-medium text-foreground">{name}</span>
     </span>
     <span class="text-sm leading-relaxed text-muted-foreground">
       {project.role && (

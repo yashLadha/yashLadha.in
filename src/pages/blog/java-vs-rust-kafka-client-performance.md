@@ -351,3 +351,5 @@ After all of this, a few gaps remain. None of them is a setting I missed.
 - **Rust reads faster from 1 KB up** (2.1x at 10 KB per instance), though a tuned Java consumer is level at 1 KB. **Java reads 100 B messages about 2.7x faster** and scales its producer better up to the core count.
 - **Rust costs less memory, fewer threads and no GC,** and starts in under a millisecond. It uses a median 1.22x Java's CPU per million messages.
 - **For latency, set `max.in.flight` to about 5 on librdkafka.** With it, Rust's worst p99 across all latency scenarios is 5.8 ms against Java's 6.0 ms. Without it, Rust reaches 32.9 ms at `linger.ms=0` and 50k/s.
+
+For Java against another native language in a serverless setup, see [Go vs Java on AWS Lambda](/blog/golang-vs-java-lambda-performance).

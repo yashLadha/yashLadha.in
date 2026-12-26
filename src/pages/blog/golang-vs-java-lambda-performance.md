@@ -449,9 +449,9 @@ public class App {
 
 ### Cost
 
-<div class="table-scroll-container">
-
 These costs are calculated, not taken from an AWS bill. They use the average billed durations above and the `ap-south-1` list price for ARM: $0.0000133334 per GB-second and $0.20 per million requests, checked in December 2026 and without the free tier.
+
+<div class="table-scroll-container">
 
 | Configuration                       | Invocations | Avg Billed Duration (ms) | Memory (MB) | Cost for Requests (USD) | Cost for Duration (USD) | Total Cost (USD) |
 | :---------------------------------- | ----------: | -----------------------: | ----------: | ----------------------: | ----------------------: | ---------------: |
@@ -485,3 +485,5 @@ These costs are calculated, not taken from an AWS bill. They use the average bil
 Benchmarking shows that **Golang** offers a **better performance-to-cost** ratio than Java for AWS Lambda functions, with faster execution, lower memory usage, and more consistent performance. From 1024 MB the cost difference is smaller, and cold starts are the main reason to prefer Golang.
 
 However, the JVM ecosystem has introduced improvements like GraalVM’s AOT Compilation and SnapStart, which address Java's cold start issues. I plan to explore these advancements further to evaluate their impact on Java's performance and competitiveness with Golang in serverless environments.
+
+Lambda is only one place to compare Java with a native language. For long-running services, see my [Java vs Rust Kafka client benchmark](/blog/java-vs-rust-kafka-client-performance).

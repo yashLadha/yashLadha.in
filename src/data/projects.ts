@@ -33,6 +33,12 @@ export const upstream: Project[] = [
 
 export const tools: Project[] = [
   {
+    slug: "yashLadha/java-vs-rust-kafka-client-benchmark",
+    description:
+      "Benchmark harness that runs the Java and Rust Kafka clients against the same broker with identical bytes.",
+    languages: ["Python", "Java", "Rust"],
+  },
+  {
     slug: "yashLadha/sqsPeek",
     description: "Peek at messages in an SQS queue from the terminal.",
     languages: ["Go"],
