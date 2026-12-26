@@ -1,10 +1,13 @@
 ---
 layout: "../../layouts/BlogPost.astro"
-title: "Java vs Rust Kafka Clients: Chasing Down the Gaps"
-description: "Benchmarking the Java Kafka client against rust-rdkafka on the same hardware, and tracking down why the first numbers showed a 16x gap."
+title: "Java vs Rust Kafka Client Benchmark: Throughput and Latency"
+description: "Benchmarking the native Java Kafka client against librdkafka through Rust's rdkafka on the same hardware, and tracking down why the first run showed a 16x gap."
 pubDate: "Sep 27 2026"
+updatedDate: "Dec 26 2026"
 heroImage: "/blog-assets/kafka-client-benchmark/hero.svg"
 ---
+
+**Short answer:** once both clients are tuned, the producers are close: Java reaches 1.12M msg/s and Rust 1.00M. Rust consumes 10 KB messages about 2.1x faster, the two are level at 1 KB, and Java consumes 100 B messages about 2.7x faster. For latency, set `max.in.flight` to about 5 on librdkafka.
 
 ## Introduction
 
@@ -345,6 +348,6 @@ After all of this, a few gaps remain. None of them is a setting I missed.
 - **The first run mostly measured configuration.** Java's 16 KB `batch.size` imposed on librdkafka, librdkafka's 1-second fetch backoff, Java's fixed socket buffers, an oversized backlog, and a `batch.size` that means different things under compression. None of these was about the language.
 - **Mapping settings one to one is not enough.** The same name can drive different behaviour in each client. Measure each client at its own defaults and at its own best, not only at matched settings.
 - **Tuned, the producers are close.** Java reaches 1.12M msg/s with OS-sized socket buffers and Rust 1.00M, at a different `batch.size` each.
-- **Rust reads faster from 1 KB up** (2.1x at 10 KB per instance). **Java reads 100 B messages about 2.7x faster** and scales its producer better up to the core count.
+- **Rust reads faster from 1 KB up** (2.1x at 10 KB per instance), though a tuned Java consumer is level at 1 KB. **Java reads 100 B messages about 2.7x faster** and scales its producer better up to the core count.
 - **Rust costs less memory, fewer threads and no GC,** and starts in under a millisecond. It uses a median 1.22x Java's CPU per million messages.
 - **For latency, set `max.in.flight` to about 5 on librdkafka.** With it, Rust's worst p99 across all latency scenarios is 5.8 ms against Java's 6.0 ms. Without it, Rust reaches 32.9 ms at `linger.ms=0` and 50k/s.

@@ -1,7 +1,7 @@
 ---
 layout: "../../layouts/BlogPost.astro"
-title: "Personal Development Environment using Docker and Neovim"
-description: "Discover how to set up a consistent and efficient personal development environment using Docker and Neovim. Learn to overcome environment issues and leverage containerization and a preferred code editor for a seamless coding experience."
+title: "Neovim in Docker: C++ Dev Environment with clangd"
+description: "Build a Docker image with Neovim, Clang and clangd, then mount your code and config for a repeatable C++ setup."
 pubDate: "Sep 09 2022"
 updatedDate: "Dec 26 2026"
 heroImage: "/blog-assets/neovim-blog-pde/hero.svg"

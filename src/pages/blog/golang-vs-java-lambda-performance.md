@@ -1,11 +1,13 @@
 ---
 layout: "../../layouts/BlogPost.astro"
-title: "Lambda Performance Comparison Golang vs Java"
-description: "Compare performance of AWS Lambda written in Golang vs Java."
+title: "Go vs Java on AWS Lambda: Cold Start, Memory and Cost"
+description: "Go cold starts averaged about 140 ms, Java 1.5 to 1.7 s. Compare memory, billed duration and cost from 128 MB to 2 GB."
 pubDate: "Jan 12 2025"
 updatedDate: "Dec 26 2026"
 heroImage: "/blog-assets/lambda-benchmark/hero.svg"
 ---
+
+**Short answer:** in this benchmark Golang started in about 140 ms and Java in 1.5 to 1.7 seconds. Golang also used less memory and cost less at every size. The cost gap is largest at 128 MB, where Java costs about 2.5 times as much per invocation, and drops to about 1.2 times from 1024 MB, before AWS started to bill Java cold starts.
 
 ## Introduction
 
