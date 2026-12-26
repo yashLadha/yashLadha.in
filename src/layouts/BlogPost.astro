@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowRight, Share2 } from "lucide-react";
 import Seo from "../components/Seo.astro";
 import ShareLinks from "../components/ShareLinks.astro";
+import { PERSON_ID, PORTFOLIO_URL } from "../config";
 import { loadPosts, ogImage } from "../lib/posts";
 import { normalizePath } from "../lib/utils";
 import type { Post } from "../types/Post";
@@ -14,7 +15,7 @@ export interface Props {
 }
 
 const {
-  frontmatter: { title, description, updatedDate, heroImage, disableNextBlogLinks = false },
+  frontmatter: { title, description, heroImage, disableNextBlogLinks = false },
   url,
 } = Astro.props;
 
@@ -26,6 +27,30 @@ const index = posts.findIndex((p) => p.url === pathname);
 if (index === -1) throw new Error(`No post found for ${pathname}`);
 const post = posts[index];
 const shareUrl = new URL(pathname, Astro.site).href;
+const image = ogImage(post);
+const toTimestamp = (isoDate: string) => `${isoDate}T00:00:00Z`;
+const publishedTime = toTimestamp(post.isoDate);
+const modifiedTime = post.updated && toTimestamp(post.updated.isoDate);
+
+const jsonLd = [
+  {
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    image: new URL(image, Astro.site).href,
+    datePublished: publishedTime,
+    dateModified: modifiedTime,
+    mainEntityOfPage: shareUrl,
+    author: { "@type": "Person", "@id": PERSON_ID, name: "Yash Ladha", url: PORTFOLIO_URL },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Writing", item: new URL("/blog", Astro.site).href },
+      { "@type": "ListItem", position: 2, name: title, item: shareUrl },
+    ],
+  },
+];
 
 // Posts are newest first, so the older post sits after this one.
 const neighbours = disableNextBlogLinks
@@ -37,7 +62,18 @@ const neighbours = disableNextBlogLinks
 ---
 
 <Layout>
-  <Seo slot="header" seo={{ title, description, image: ogImage(post) }} />
+  <Seo
+    slot="header"
+    seo={{
+      title,
+      description,
+      image,
+      type: "article",
+      publishedTime,
+      modifiedTime,
+      jsonLd,
+    }}
+  />
 
   <div class="mx-auto max-w-[42rem]">
     <header class="animate-enter pb-10 pt-6 md:pt-12">
@@ -55,10 +91,12 @@ const neighbours = disableNextBlogLinks
           <time datetime={post.isoDate}>{post.date}</time>
           <span aria-hidden="true">/</span>
           <span>{post.minutes} min read</span>
-          {updatedDate && (
+          {post.updated && (
             <>
               <span aria-hidden="true">/</span>
-              <span>updated {updatedDate}</span>
+              <span>
+                updated <time datetime={post.updated.isoDate}>{post.updated.date}</time>
+              </span>
             </>
           )}
         </p>

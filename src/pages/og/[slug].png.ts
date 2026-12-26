@@ -6,9 +6,12 @@ import { loadPosts, ogImage, type PostSummary } from "../../lib/posts";
 
 // Social cards for posts, since X and LinkedIn cannot render SVG heroes.
 export const getStaticPaths = (async () =>
-  (await loadPosts())
-    .filter((post) => ogImage(post).startsWith("/og/"))
-    .map((post) => ({ params: { slug: post.url.split("/").pop() }, props: { post } }))) satisfies GetStaticPaths;
+  [
+    { params: { slug: "default" }, props: {} },
+    ...(await loadPosts())
+      .filter((post) => ogImage(post).startsWith("/og/"))
+      .map((post) => ({ params: { slug: post.url.split("/").pop() }, props: { post } })),
+  ]) satisfies GetStaticPaths;
 
 const fontFiles = [
   "Geist-Regular.ttf",
@@ -43,10 +46,24 @@ const titleCard = (post: PostSummary) => `
   <text x="80" y="550" font-family="Source Code Pro" font-size="24" fill="#8a847a">${escape(post.date)} · ${post.minutes} min read</text>
 </svg>`;
 
-export const GET: APIRoute<{ post: PostSummary }> = async ({ props: { post } }) => {
-  const svg = post.heroImage
-    ? await readFile(join(process.cwd(), "public", post.heroImage), "utf8")
-    : titleCard(post);
+/** Card for every page that is not a post. */
+const siteCard = `
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <rect width="1200" height="630" fill="#faf9f6"/>
+  <text x="80" y="120" font-family="Source Code Pro" font-size="24" fill="#8a847a">yashladha.in</text>
+  <text x="74" y="310" font-family="Geist" font-size="112" font-weight="700" fill="#1c1a17">Yash Ladha</text>
+  <text x="80" y="390" font-family="Geist" font-size="42" fill="#1c1a17">Software engineer</text>
+  <text x="80" y="550" font-family="Source Code Pro" font-size="24" fill="#8a847a">distributed systems / runtime internals / payments</text>
+</svg>`;
+
+async function cardSvg(post?: PostSummary) {
+  if (!post) return siteCard;
+  if (!post.heroImage) return titleCard(post);
+  return readFile(join(process.cwd(), "public", post.heroImage), "utf8");
+}
+
+export const GET: APIRoute<{ post?: PostSummary }> = async ({ props: { post } }) => {
+  const svg = await cardSvg(post);
   const png = new Resvg(svg, {
     fitTo: { mode: "width", value: 1200 },
     font: { loadSystemFonts: false, fontFiles, defaultFontFamily: "Geist" },

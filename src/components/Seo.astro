@@ -1,25 +1,41 @@
 ---
+import { TWITTER_HANDLE } from "../config";
 import { normalizePath } from "../lib/utils";
 
 const SITE_NAME = "Yash Ladha";
 
 interface Props {
   seo: {
-    /** Page title; the site name is appended unless the title already is the site name. */
+    /** Page title; the site name is appended unless `bareTitle` is set. */
     title: string;
+    bareTitle?: boolean;
     description: string;
     image?: string;
+    imageAlt?: string;
+    type?: "website" | "article";
+    /** ISO dates, for articles. */
+    publishedTime?: string;
+    modifiedTime?: string;
+    /** schema.org nodes for this page. */
+    jsonLd?: Record<string, unknown>[];
   };
 }
 
 const { seo } = Astro.props;
-const title = seo.title === SITE_NAME ? SITE_NAME : `${seo.title} | ${SITE_NAME}`;
+const title = seo.bareTitle ? seo.title : `${seo.title} | ${SITE_NAME}`;
 const canonical = new URL(normalizePath(Astro.url.pathname), Astro.site).href;
 // Crawlers need an absolute URL.
-const image = seo.image && new URL(seo.image, Astro.site).href;
+const image = new URL(seo.image ?? "/og/default.png", Astro.site).href;
+const imageAlt = seo.imageAlt ?? (seo.image ? seo.title : "Yash Ladha, software engineer");
+// An unescaped "<" could close the script element early.
+const jsonLd =
+  seo.jsonLd && JSON.stringify({ "@context": "https://schema.org", "@graph": seo.jsonLd }).replace(/</g, "\\u003c");
 ---
 
-<link rel="manifest" href="/manifest.json" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/android-chrome-192x192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="canonical" href={canonical} />
 
 <meta charset="utf-8" />
@@ -30,12 +46,21 @@ const image = seo.image && new URL(seo.image, Astro.site).href;
 <title>{title}</title>
 <meta name="description" content={seo.description} />
 
+<meta property="og:type" content={seo.type ?? "website"} />
+<meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={seo.description} />
-{image && <meta property="og:image" content={image} />}
+<meta property="og:image" content={image} />
+<meta property="og:image:alt" content={imageAlt} />
+{seo.publishedTime && <meta property="article:published_time" content={seo.publishedTime} />}
+{seo.modifiedTime && <meta property="article:modified_time" content={seo.modifiedTime} />}
 
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={TWITTER_HANDLE} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={seo.description} />
-{image && <meta name="twitter:image" content={image} />}
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+{jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}

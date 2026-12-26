@@ -13,7 +13,8 @@ import { buttonVariants } from "../components/ui/button";
 import { Kbd } from "../components/ui/kbd";
 import { career, yearsOfExperience } from "../data/career";
 import { upstream } from "../data/projects";
-import { EMAIL, github } from "../data/site";
+import { PERSON_ID, PORTFOLIO_URL } from "../config";
+import { EMAIL, github, socials } from "../data/site";
 import { loadPosts } from "../lib/posts";
 import { cn } from "../lib/utils";
 
@@ -29,15 +30,35 @@ const expertise = [
   "Runtime and framework internals",
   "Algorithms",
 ];
+
+const jsonLd = [
+  {
+    "@type": "WebSite",
+    "@id": `${PORTFOLIO_URL}/#website`,
+    name: "Yash Ladha",
+    url: `${PORTFOLIO_URL}/`,
+    publisher: { "@id": PERSON_ID },
+  },
+  {
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: "Yash Ladha",
+    url: `${PORTFOLIO_URL}/`,
+    jobTitle: "Software Engineer",
+    sameAs: socials.map((social) => social.href),
+  },
+];
 ---
 
 <Layout>
   <Seo
     slot="header"
     seo={{
-      title: "Yash Ladha",
+      title: "Yash Ladha: Distributed Systems and Runtime Engineer",
+      bareTitle: true,
       description:
         "Software engineer and engineering leader at Amazon working on UPI payments, runtime internals, and distributed systems. Node.js collaborator emeritus.",
+      jsonLd,
     }}
   />
 
