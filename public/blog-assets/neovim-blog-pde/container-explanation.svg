@@ -37,7 +37,7 @@
   <text x="96" y="156" class="sans" font-size="20" font-weight="700" fill="#1d63ed">Docker container</text>
   <g class="mono" font-size="13">
     <rect x="278" y="137" width="118" height="26" rx="13" fill="#ffffff" stroke="#1d63ed"/>
-    <text x="337" y="155" text-anchor="middle" fill="#1c1a17">ubuntu:18.04</text>
+    <text x="337" y="155" text-anchor="middle" fill="#1c1a17">ubuntu:26.04</text>
   </g>
 
   <path d="M951 98 L951 204" stroke="#8a847a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="2 7" marker-end="url(#arrow-gray)"/>

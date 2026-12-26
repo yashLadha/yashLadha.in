@@ -36,7 +36,7 @@
   <g class="mono" font-size="16">
     <rect x="64" y="380" width="252" height="38" rx="19" fill="#e8effd" stroke="#1d63ed"/>
     <circle cx="86" cy="399" r="6" fill="#1d63ed"/>
-    <text x="102" y="405" fill="#1c1a17">ubuntu:18.04 + clang</text>
+    <text x="102" y="405" fill="#1c1a17">ubuntu:26.04 + clang</text>
     <rect x="64" y="430" width="252" height="38" rx="19" fill="#ecf5e8" stroke="#3e7d2f"/>
     <circle cx="86" cy="449" r="6" fill="#57a143"/>
     <text x="102" y="455" fill="#1c1a17">neovim + dotfiles</text>

@@ -3,6 +3,7 @@ layout: "../../layouts/BlogPost.astro"
 title: "Personal Development Environment using Docker and Neovim"
 description: "Discover how to set up a consistent and efficient personal development environment using Docker and Neovim. Learn to overcome environment issues and leverage containerization and a preferred code editor for a seamless coding experience."
 pubDate: "Sep 09 2022"
+updatedDate: "Dec 26 2026"
 heroImage: "/blog-assets/neovim-blog-pde/hero.svg"
 ---
 
@@ -25,7 +26,7 @@ After we have selected the image, let's create a `Dockerfile` . Update the conte
 
 ```docker
 # Dockerfile
-FROM ubuntu:18.04
+FROM ubuntu:26.04
 ```
 
 ### Step 2: Install the necessary dependencies
@@ -38,41 +39,35 @@ Append the following commands in the `Dockerfile`.
 ```docker
 #  Dockerfile
 
+# Install the compiler, the LSP server, neovim and other necessary deps for use
 RUN apt-get update && apt-get install -y \
-  xz-utils \
   build-essential \
+  clang \
+  clangd \
   curl \
-  && rm -rf /var/lib/apt/lists/* \
-  && curl -SL https://github.com/llvm/llvm-project/releases/download/llvmorg-14.0.0/clang+llvm-14.0.0-x86_64-linux-gnu-ubuntu-18.04.tar.xz \
-  | tar -xJC . && \
-  mv clang+llvm-14.0.0-x86_64-linux-gnu-ubuntu-18.04 clang_10.0.0 && \
-  echo 'export PATH=/clang_10.0.0/bin:$PATH' >> ~/.bashrc && \
-  echo 'export LD_LIBRARY_PATH=/clang_10.0.0/lib:$LD_LIBRARY_PATH' >> ~/.bashrc
-
-# Install neovim and other necessary deps for use
-RUN apt-get update && apt-get install -y python3.6 git locales neovim python3-neovim
+  git \
+  locales \
+  neovim \
+  python3-pynvim \
+  && rm -rf /var/lib/apt/lists/*
 ```
 
 At this stage, your `Dockerfile` should see something like this.
 
 ```docker
-FROM ubuntu:18.04
+FROM ubuntu:26.04
 
-# Make sure the image is updated, install some prerequisites,
-# Download the latest version of Clang (official binary) for Ubuntu
-# Extract the archive and add Clang to the PATH
+# Install the compiler, the LSP server, neovim and other necessary deps for use
 RUN apt-get update && apt-get install -y \
-  xz-utils \
   build-essential \
+  clang \
+  clangd \
   curl \
-  && rm -rf /var/lib/apt/lists/* \
-  && curl -SL https://github.com/llvm/llvm-project/releases/download/llvmorg-14.0.0/clang+llvm-14.0.0-x86_64-linux-gnu-ubuntu-18.04.tar.xz \
-  | tar -xJC . && \
-  mv clang+llvm-14.0.0-x86_64-linux-gnu-ubuntu-18.04 clang_10.0.0 && \
-  echo 'export PATH=/clang_10.0.0/bin:$PATH' >> ~/.bashrc && \
-  echo 'export LD_LIBRARY_PATH=/clang_10.0.0/lib:$LD_LIBRARY_PATH' >> ~/.bashrc
-
-RUN apt-get update && apt-get install -y python3.6 git locales
+  git \
+  locales \
+  neovim \
+  python3-pynvim \
+  && rm -rf /var/lib/apt/lists/*
 ```
 
 Now let's build the `Dockerfile` using the following command. You can execute execute the following on command line. It will build
