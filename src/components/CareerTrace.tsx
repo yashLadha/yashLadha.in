@@ -53,13 +53,8 @@ export function CareerTrace({ spans, now }: Props) {
   return (
     <div className="grid overflow-hidden rounded-xl border bg-card lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="min-w-0 border-b lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between border-b px-4 py-2.5 font-mono text-xs text-muted-foreground">
-          <span>
-            trace <span className="text-foreground">career</span>
-          </span>
-          <span className="hidden sm:inline">
-            {spans.length} spans · {start} to now
-          </span>
+        <div className="border-b px-4 py-2.5 font-mono text-xs text-muted-foreground">
+          trace <span className="text-foreground">career</span>
         </div>
 
         <div
