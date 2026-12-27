@@ -64,14 +64,7 @@ const jsonLd = [
 
   <section class="grid items-center gap-12 pt-6 pb-20 md:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-28">
     <div class="animate-enter">
-      <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-crumb text-muted-foreground">
-        <span class="text-foreground">Yash Ladha</span>
-        <span aria-hidden="true">/</span>
-        <span>software engineer</span>
-        <span aria-hidden="true">/</span>
-        <span>Node.js collaborator emeritus</span>
-      </p>
-      <h1 class="mt-6 text-[2.6rem] leading-[1.02] font-semibold tracking-display sm:text-6xl lg:text-[4.25rem]">
+      <h1 class="text-[2.6rem] leading-[1.02] font-semibold tracking-display sm:text-6xl lg:text-[4.25rem]">
         I make large systems faster, cheaper, <span class="text-muted-foreground">and harder to break.</span>
       </h1>
       <p class="mt-6 max-w-xl text-lead leading-relaxed text-foreground/80">
@@ -103,12 +96,7 @@ const jsonLd = [
   </section>
 
   <section class="pb-24">
-    <SectionHeader title="Where I have spent my time" description="Hover or use the arrow keys to inspect a span.">
-      <span class="hidden items-center gap-1.5 font-mono text-2xs text-muted-foreground sm:flex">
-        <Kbd>↑</Kbd>
-        <Kbd>↓</Kbd> inspect
-      </span>
-    </SectionHeader>
+    <SectionHeader title="Where I have spent my time" description="Hover or use the arrow keys to inspect a span." />
     <CareerTrace client:visible spans={career} now={now} />
   </section>
 

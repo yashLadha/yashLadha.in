@@ -354,7 +354,6 @@
     );
   }
 
-  /* A bordered list whose rows show a brand-coloured rail on hover. */
   .rail-list {
     @apply overflow-hidden rounded-xl border bg-card;
   }
@@ -364,16 +363,7 @@
   }
 
   .rail-row {
-    @apply relative block transition-colors hover:bg-accent/40;
-  }
-
-  .rail-row::before {
-    content: "";
-    @apply absolute inset-y-0 left-0 w-0.5 bg-transparent transition-colors;
-  }
-
-  .rail-row:hover::before {
-    @apply bg-brand;
+    @apply block transition-colors hover:bg-accent/40;
   }
 
   .shadow-panel {

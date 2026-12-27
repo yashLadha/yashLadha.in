@@ -118,13 +118,7 @@ export function CareerTrace({ spans, now }: Props) {
                   on ? "bg-accent/70" : "hover:bg-accent/40",
                 )}
               >
-                <div className="relative min-w-0 px-4 py-3">
-                  <span
-                    className={cn(
-                      "absolute left-0 top-0 h-full w-0.5 transition-colors",
-                      on && "bg-brand",
-                    )}
-                  />
+                <div className="min-w-0 px-4 py-3">
                   <div className="text-crumb font-medium leading-snug sm:truncate sm:text-sm">
                     {s.name}
                   </div>
