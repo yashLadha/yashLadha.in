@@ -10,26 +10,24 @@ import { EMAIL } from "../data/site";
 import Layout from "../layouts/Layout.astro";
 import { padTwo } from "../lib/utils";
 
-const engagements = [
+const engagements: { title: string; body: string; evidence?: string }[] = [
   {
-    title: "Performance and cost for backend services",
-    body: "Profiling hot paths, finding where the money goes, and making a service cheaper to run without giving back latency.",
-    evidence: "systems at 50M+ requests/day",
+    title: "Codebases that scale with AI agents",
+    body: "Simplifying code so that AI agents and agent swarms can work on it in parallel without adding bloat.",
   },
   {
-    title: "Observability and reliability for payment-grade systems",
-    body: "Tracing, alerting, and failure-mode reviews for services where a dropped request is a customer's money.",
+    title: "Security and reliability for critical systems",
+    body: "Sealing systems against exploits and abuse, and keeping them reliable when a dropped request can cost a customer money.",
     evidence: "UPI payments at Amazon",
-  },
-  {
-    title: "Node.js runtime internals and debugging",
-    body: "Event loop stalls, memory growth, and long-lived WebSocket traffic, traced down to what the runtime is actually doing.",
-    evidence: "Node.js collaborator emeritus",
   },
   {
     title: "Mentoring and open source onboarding",
     body: "Helping engineers find their way around a large codebase and land their first upstream patches.",
-    evidence: "GSoC 2018, Code-in mentor 2017 and 2018",
+    evidence: "Google Code-in mentor, GSoC fellow",
+  },
+  {
+    title: "Balancing AI and hands-on engineering",
+    body: "Helping teams decide what to hand to AI and what to keep hands-on, so that speed does not cost engineering excellence.",
   },
 ];
 ---
@@ -38,17 +36,17 @@ const engagements = [
   <Seo
     slot="header"
     seo={{
-      title: "Backend Performance and Node.js Help",
+      title: "AI-Ready Codebases and Secure Systems",
       description:
-        "Work with Yash Ladha on backend performance and cost, observability for payment systems, Node.js internals, and mentoring.",
+        "Work with Yash Ladha on codebases that scale with AI agents, security and reliability for payment systems, mentoring, and balancing AI with hands-on engineering.",
     }}
   />
 
   <PageHero
     crumbs={[{ label: "collaborate" }]}
-    title="Working on something underneath?"
+    title="Building in the AI era?"
     muted=" Let's talk."
-    lead="I am happiest on runtimes, infrastructure, and the failure modes in between. These are the conversations where I can be most useful."
+    lead="I work on systems that must stay simple, secure, and reliable as teams and AI agents build on them."
   />
 
   <div class="grid gap-6 pb-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
@@ -61,9 +59,11 @@ const engagements = [
             <div>
               <h3 class="font-medium tracking-tight">{e.title}</h3>
               <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{e.body}</p>
-              <p class="mt-3 font-mono text-2xs text-muted-foreground">
-                <span class="text-brand">#</span> {e.evidence}
-              </p>
+              {e.evidence && (
+                <p class="mt-3 font-mono text-2xs text-muted-foreground">
+                  <span class="text-brand">#</span> {e.evidence}
+                </p>
+              )}
             </div>
           </li>
         ))}
@@ -76,7 +76,7 @@ const engagements = [
           <span class="text-brand">$</span> mail {EMAIL}
         </p>
         <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
-          Email is the fastest way to reach me. A few lines on the system and the problem is plenty to start.
+          If any of this resonates, feel free to reach out by email.
         </p>
         <div class="mt-5 flex flex-wrap gap-2">
           <a href={`mailto:${EMAIL}`} class={buttonVariants()}>
